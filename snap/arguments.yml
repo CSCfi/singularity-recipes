@@ -1,0 +1,93 @@
+###########################
+### DOWNLOAD PARAMETERS ###
+###########################
+
+# Whether images should be downloaded. 
+# If false, it is assumed that unprocessed images are already present at /result/folder/sar_data
+downloadImages: True
+
+# Start and end dates for which images are downloaded, in format YYYY-MM-DD.
+start: 2025-07-01
+end: 2025-07-10
+
+# Whether observations are downloaded only for certain period for each year, eg: [15, 200] (DOY).
+season: []
+
+# Determines the beam mode of the instrument. For S1 possible options are: EW, IW, S1, S2, S3, S4, S5, S6, WV. This is often best set at IW.
+beamMode: IW
+
+# Whether observations are captured from ascending or descending track. Depending on what you want, both ASCENDING and DESCENDING work.
+flightDirection: ASCENDING
+
+# Polarization of the images. VV,VV+VH is valid in Finland. Other options are: VV, VV+VH, Dual VV, VV+VH, Dual HV, Dual HH, HH, HH+HV, VV, Dual VH
+polarization: [VV, VV+VH]
+
+# Whether images are downloaded as real or imaginary. GRD_HD for Ground Range detected, SLC for complex and polSAR images.
+processingLevel: GRD_HD
+
+# Amount of simultaneous downloads.
+processes: 2
+
+#############################
+### PROCESSING PARAMETERS ###
+#############################
+
+# You can use one of three preset processing pipelines: GRD, SLC, polSAR (case sensitive). Note that for GRD, processingLevel should be set at GRD_HD, and for SLC and polSAR at SLC.
+# Alternatively, you can leave 'process' empty, and define the processing parameters yourself below.
+process: GRD
+
+# Name of the column which identifies each polygon.
+identifierColumn: id
+
+# Custom Processing pipeline toggles:
+slcSplit: False
+applyOrbitFile: False
+thermalNoiseRemoval: False
+calibration: False
+complexOutput: False
+multilook: False
+slcDeburst: False
+speckleFiltering: False
+polarimetricSpeckleFiltering: False
+filterResolution: 5
+polarimetricParameters: False
+terrainCorrection: False
+terrainResolution: 10.0
+bandMaths: False
+bandMathsExpression: "Sigma0_VV_db + 0.002"
+linearToDb: False
+
+# Output file format. GeoTIFF or GeoTIFF-BigTIFF for geotiff, NetCDF4-CF for netcdf, BEAM-DIMAP for beam-dimap. All case-sensitive.
+outputFormat: BEAM-DIMAP
+
+# Whether the raw images will be deleted after processing.
+deleteUnprocessedImages: False
+
+###################################
+### SNAP PERFORMANCE PARAMETERS ###
+###################################
+
+# How many images to process simultaneously and how many threads per per process.
+concurrentSnapProcesses: 1
+threadsPerProcess: 2
+
+# Total memory SNAP is allowed to use in GB and how large fraction of it is allocated for SNAP's tile cache.
+availableMemory: 18
+cacheSize: 0.5
+clearCacheAfterRow: False
+
+##################################
+### POST-PROCESSING PARAMETERS ###
+##################################
+
+# Whether per-polygon zonal statistics timeseries of each band should be extracted. Only for BEAM-DIMAP outputs.
+timeSeries: True
+
+# Whether to extract cropped geotiffs of each polygon. Only for GeoTIFF outputs.
+croppedImages: True
+
+# Which statistics to calculate. Valid pixel count will always be included.
+statistics: [min, max, mean, median, stdev]
+
+# Weather analysis toggle
+downloadWeather: True

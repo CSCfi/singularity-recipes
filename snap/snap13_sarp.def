@@ -1,0 +1,89 @@
+Bootstrap: docker
+From: ghcr.io/osgeo/gdal:ubuntu-full-latest
+
+
+%files
+    response.varfile /opt/snap/response.varfile %post
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y \
+        python3-pip \
+        wget \
+        build-essential \
+        libxrender1 \
+        libxtst6 \
+        libxi6 \
+        libxext6 \
+        libx11-6 \
+        libxrandr2 \
+        libfreetype6 \
+        libglib2.0-0 \
+        libxxf86vm1 \
+        libpq-dev \
+        libgl1 \
+        libglu1-mesa \
+        libgl1-mesa-dri \
+        git \
+        python3-dev \
+        libpq-dev
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+    # Download SNAP installer
+    wget -O snap.sh https://download.esa.int/step/snap/13.0/installers/esa-snap_all_linux-13.0.0.sh
+    chmod +x snap.sh
+    # silent install
+    sh -x ./snap.sh -q -varfile /opt/snap/response.varfile -dir /opt/snap 2>&1 | tail -40
+    #./snap.sh -q -varfile /opt/snap/response.varfile -dir /opt/snap
+    rm snap.sh
+    /opt/snap/bin/snap --nosplash --nogui --modules --update-all 2>&1 | while read -r line; do
+        echo "$line"
+        # https://senbox.atlassian.net/wiki/spaces/SNAP/pages/30539785/Update+SNAP+from+the+command+line
+        if [ "$line" = "updates=0" ]; then
+            sleep 2
+            if pgrep -f "snap/jre/bin/java" > /dev/null; then
+                pkill -TERM -f "snap/jre/bin/java"
+            fi
+        fi
+    done
+
+   # Jupyter, SNAP Python bindings, pyroSAR
+    pip install --no-cache-dir --break-system-packages \
+        jupyterlab \
+        jupyterlab-git \
+        jupyter-resource-usage \
+        nbclassic \
+        esa_snappy \
+        pyroSAR
+    # SARP dependencies (from the conda environment.yml)
+    pip install --no-cache-dir --break-system-packages \
+        numpy \
+        geopandas \
+        rasterio \
+        shapely \
+        xarray \
+        rioxarray \
+        exactextract \
+        pyproj \
+        scipy \
+        sentineleof \
+        asf_search \
+        pystac-client \
+        pyyaml \
+        fsspec \
+        s3fs \
+        h5netcdf \
+        h5py
+    /opt/snap/bin/snappy-conf /usr/bin/python3
+    # Clone SARP
+    git clone https://gitlab.com/fgi_nls/public/sarp.git /app
+
+%environment
+    export SNAP_HOME=/opt/snap
+    export SARP_HOME=/opt/sarp
+    export PATH=/opt/snap/bin:/opt/snap/jre/lib/server:$PATH
+    export PYTHONPATH=/opt/sarp:$PYTHONPATH
+    export TZ=Europe/Helsinki
+    export LC_ALL=C.UTF-8
+    export LANG=C.UTF-8
